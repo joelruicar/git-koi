@@ -14,6 +14,12 @@ const HISTORY_FIXTURE: &str = concat!(
 );
 
 #[test]
+fn a_swim_loop_can_be_printed_for_debugging() {
+    fn assert_debug<T: std::fmt::Debug>() {}
+    assert_debug::<SwimLoop>();
+}
+
+#[test]
 fn the_still_sits_centered_in_ponds_of_every_shape() {
     let koi_development = read_fixture_development();
     for pond_size in ["768x256", "256x640", "512x512"].map(read_size) {

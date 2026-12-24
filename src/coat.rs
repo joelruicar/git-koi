@@ -6,10 +6,11 @@
 //! become black (sumi). Languages on the same pigment add their shares, and equal
 //! shares rank red, black, yellow, orange, then blue. Organic patches seeded by the
 //! account give each pigment body area in proportion to its share, anywhere from nose
-//! to tail. Blue patches, and the top pigment's yellow or orange patches, carry a scale
-//! net. The second pigment adds spots, and the third tints the fin roots. Young
-//! koi show their pigments pale until [`crate::koi::FULL_COLOR_CONTRIBUTIONS`]: red,
-//! orange, yellow, and blue come in first, and black last.
+//! to tail. Blue patches carry a scale net only on the white body. Yellow and orange
+//! patches carry one when their pigment ranks first. The second pigment adds spots,
+//! and the third tints the fin roots. Young koi show their pigments pale until
+//! [`crate::koi::FULL_COLOR_CONTRIBUTIONS`]. Red, orange, yellow, and blue come in
+//! first, and black last.
 //!
 //! The caller chooses one of six [`KoiBody`] values. Each body redraws the pigments in
 //! its own palette, and a pigment that would match the ground swaps so it stays
@@ -186,6 +187,7 @@ const VIVID_BRIGHTENING: f64 = 0.12;
 /// Every color one body shows, as a value: the six bodies are six of these. The pale
 /// colors of pigments that have not developed yet and the glint stay with the
 /// pigments, because they never change with the body.
+#[derive(Debug)]
 pub(crate) struct BodyColors {
     /// The body's own color.
     ground: &'static [[u8; 4]],
@@ -213,6 +215,7 @@ pub(crate) struct BodyColors {
 }
 
 /// How each language pigment shows on one body.
+#[derive(Debug)]
 struct BodyPigments {
     beni: PigmentColors,
     sumi: PigmentColors,
@@ -234,6 +237,7 @@ impl BodyPigments {
 }
 
 /// How one language pigment shows on one body.
+#[derive(Debug)]
 struct PigmentColors {
     ramp: &'static [[u8; 4]],
     /// The dark scale net over this color's patches, where it has one.
@@ -248,7 +252,7 @@ impl PigmentColors {
 }
 
 /// The blues a koi takes on under water.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug)]
 pub(crate) struct WaterColors {
     /// What the koi's darkest shades turn toward.
     pub(crate) deep: [u8; 4],
@@ -510,6 +514,7 @@ enum Pigment {
 }
 
 /// A koi's language pigments laid out on one body shape.
+#[derive(Debug)]
 pub(crate) struct KoiCoat {
     identity_seed: u64,
     body_colors: &'static BodyColors,
