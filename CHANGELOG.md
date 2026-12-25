@@ -69,6 +69,10 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `git-koi collect` exits quietly when standard output closes early, as in
   `git-koi collect LOGIN | head`, instead of printing a broken pipe error and
   exiting 1 (#147).
+- `git-koi render` reads a snapshot that Windows PowerShell saved from
+  `git-koi collect`'s standard output: UTF-16 from `>`, or UTF-8 after a
+  byte-order mark from `Out-File -Encoding utf8`. It failed with "stream did not
+  contain valid UTF-8" or "expected value at line 1 column 1" (#153).
 
 ### Security
 
