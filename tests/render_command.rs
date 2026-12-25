@@ -282,74 +282,37 @@ fn render_usage_errors_exit_two_and_help_exits_zero() {
 }
 
 #[test]
-fn invalid_render_values_print_the_reason_before_usage_and_exit_two() {
-    let invalid_arguments = [
+fn invalid_render_values_print_the_reason_and_point_to_help_and_exit_two() {
+    for (option, invalid_value, expected_reason) in [
+        ("--body", "red", "koi body \"red\" is not one of "),
+        ("--size", "4096x256", "pond size 4096x256 needs each side "),
+        ("--size", "wide", "pond size \"wide\" is not WIDTHxHEIGHT"),
+        ("--scale", "0", "export scale 0 is not from "),
         (
-            &[
-                "render",
-                HISTORY_FIXTURE,
-                "--output-dir",
-                "koi",
-                "--body",
-                "red",
-            ][..],
-            "koi body \"red\" is not one of ",
+            "--scale",
+            "five",
+            "export scale \"five\" is not a whole number",
         ),
-        (
-            &[
-                "render",
-                HISTORY_FIXTURE,
-                "--output-dir",
-                "koi",
-                "--size",
-                "4096x256",
-            ],
-            "pond size 4096x256 needs each side at least ",
-        ),
-        (
-            &[
-                "render",
-                HISTORY_FIXTURE,
-                "--output-dir",
-                "koi",
-                "--size",
-                "wide",
-            ],
-            "pond size \"wide\" is not WIDTHxHEIGHT in pixels",
-        ),
-        (
-            &[
-                "render",
-                HISTORY_FIXTURE,
-                "--output-dir",
-                "koi",
-                "--scale",
-                "0",
-            ],
-            "export scale 0 is not from ",
-        ),
-        (
-            &[
-                "render",
-                HISTORY_FIXTURE,
-                "--output-dir",
-                "koi",
-                "--scale",
-                "five",
-            ],
-            "export scale \"five\" is not a whole number written in digits",
-        ),
-    ];
-
-    for (arguments, expected_reason) in invalid_arguments {
-        let command_output = run_git_koi(arguments);
-        assert_eq!(command_output.status.code(), Some(2), "{arguments:?}");
+    ] {
+        let command_output = run_git_koi(&[
+            "render",
+            HISTORY_FIXTURE,
+            "--output-dir",
+            "koi",
+            option,
+            invalid_value,
+        ]);
+        assert_eq!(command_output.status.code(), Some(2), "{option}");
         let error_text = String::from_utf8_lossy(&command_output.stderr);
-        assert!(error_text.starts_with(expected_reason), "{error_text}");
         assert!(
-            error_text.contains("\nUsage:"),
-            "usage did not follow the reason: {error_text}"
+            error_text.starts_with(&format!("git-koi: {expected_reason}")),
+            "{error_text}"
         );
+        assert!(
+            error_text.ends_with("\nTry 'git-koi --help' for more information.\n"),
+            "{error_text}"
+        );
+        assert_eq!(error_text.lines().count(), 2, "{error_text}");
     }
 }
 
